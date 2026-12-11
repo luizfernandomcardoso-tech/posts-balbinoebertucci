@@ -231,6 +231,18 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px
 #cal{max-width:1000px;margin:12px auto;padding:0 16px 40px}
 .crow{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin-top:8px}
 .crow b{font-size:13px}
+
+.tabs{display:flex;gap:6px;max-width:1000px;margin:8px auto 0;padding:0 16px}
+.tab{flex:1;padding:11px 4px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:600 12px Montserrat,sans-serif;cursor:pointer}
+.tab.on{background:var(--g);color:#fff;border-color:var(--au)}
+select{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gi{flex:0 0 min(100%,380px);scroll-snap-align:start}
+.gi img{width:100%;border-radius:10px;border:1px solid var(--bd);display:block}
+.gi button{width:100%;margin-top:6px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+#cal{max-width:1000px;margin:12px auto;padding:0 16px 40px}
+.crow{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin-top:8px}
+.crow b{font-size:13px}
 </style>
 </head>
 <body>
@@ -252,8 +264,6 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px
 <label>Rubrica no rodapé (BB pequeno)</label><select id="rub"><option>Nenhuma</option><option>Rodapé centralizado</option><option>Rodapé à direita</option><option>Rodapé à esquerda</option></select>
 <label>Perfil (@)</label><input id="handle" value="@balbinoebertucci">
 <label>Perfil no post</label><select id="showh"><option>Não exibir</option><option selected>Centralizado</option><option>À esquerda</option><option>À direita</option></select>
-<label>Legenda</label><textarea id="cap" style="min-height:150px"></textarea>
-<button class="main" id="copy">Copiar legenda</button>
 <div id="warn" class="ok"></div>
 </section>
 <section class="card">
@@ -316,7 +326,7 @@ document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){docum
 if(b.dataset.tab==='cal'){$('studio').style.display='none';$('cal').style.display='block';return}
 $('studio').style.display='';$('cal').style.display='none';tab=b.dataset.tab;cur=Object.keys(M).filter(function(k){return M[k].tab===tab})[0];capEdited=false;showTpl();go()}});
 document.querySelectorAll('[data-th]').forEach(function(b){b.onclick=function(){theme=b.dataset.th;document.querySelectorAll('[data-th]').forEach(function(c){c.classList.remove('on')});b.classList.add('on');go()}});
-$('handle').oninput=go;$('cap').oninput=function(){capEdited=true;check()};
+$('handle').oninput=go;
 function wrap(c,text,w){var out=[];text.split('\n').forEach(function(p){var line='';p.split(' ').forEach(function(x){var t=line?line+' '+x:x;if(c.measureText(t).width>w&&line){out.push(line);line=x}else line=t});out.push(line)});return out}
 function sp(c,v){if('letterSpacing' in c)c.letterSpacing=v+'px'}
 function rwrap(c,t,ts,serif,w,all){var lines=[],cur,cw,it=false,sw;
@@ -365,14 +375,13 @@ return cv}
 function fname(i){return 'bb-'+['feed','post','stories'][$('fmt').selectedIndex]+'-'+(i+1)+'.png'}
 function dl(cv,name){cv.toBlob(function(bl){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove()},'image/png')}
 var bad=['garantido','garantia de','aprovação garantida','aprovacao garantida','100%','aprovados','passe garantido','vaga garantida','método infalível','sem estudar','ganhe a causa','causa ganha','desconto','promoção','grátis','gratuito','melhor advogad','melhor escritório','resultado garantido','sucesso garantido'];
-function check(){var v=getV(),s=(Object.keys(v).map(function(k){return v[k]}).join(' ')+' '+$('cap').value).toLowerCase(),f=bad.filter(function(w){return s.indexOf(w)>-1}),w=$('warn');
+function check(){var v=getV(),s=(Object.keys(v).map(function(k){return v[k]}).join(' ')).toLowerCase(),f=bad.filter(function(w){return s.indexOf(w)>-1}),w=$('warn');
 if(f.length){w.className='';w.textContent='Atenção: “'+f.join('”, “')+'” pode conflitar com as regras de publicidade da advocacia (OAB). Reveja o texto.'}else{w.className='ok';w.textContent='Nenhum termo de risco encontrado. Confirme sempre as regras atuais da OAB (Provimento 205/2021).'}}
 function render(){var ok=['logoD','logoL','monoD'].every(function(i){return $(i).complete&&$(i).naturalWidth});if(!ok)return;var sp_=M[cur].build(getV());cans=[];$('gal').innerHTML='';
 sp_.forEach(function(s,i){var cv;try{cv=drawSlide(s)}catch(e){return}cans.push(cv);var d=document.createElement('div');d.className='gi';var im=document.createElement('img');im.alt='Slide '+(i+1);im.src=cv.toDataURL('image/png');var b=document.createElement('button');b.textContent=sp_.length>1?'Baixar slide '+(i+1):'Baixar imagem (PNG)';b.onclick=function(){dl(cv,fname(i))};d.appendChild(im);d.appendChild(b);$('gal').appendChild(d)});
 $('dlall').textContent=cans.length>1?'Baixar todos os '+cans.length+' slides':'Baixar imagem (PNG)'}
-function go(){if(!capEdited)$('cap').value=M[cur].cap(getV()).replace(/\*/g,'');check();clearTimeout(tm);tm=setTimeout(render,150)}
+function go(){check();clearTimeout(tm);tm=setTimeout(render,150)}
 $('dlall').onclick=function(){cans.forEach(function(cv,i){setTimeout(function(){dl(cv,fname(i))},i*500)})};
-$('copy').onclick=function(){var t=$('cap');t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).catch(function(){})}$('copy').textContent='Copiado!';setTimeout(function(){$('copy').textContent='Copiar legenda'},1500)};
 var days=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],cdef=['Resumo de Ética (carrossel)','Questão do dia – Constitucional','Pegadinha da prova','Questão do dia – Civil','Dica de peça prática','Cronograma ou contagem regressiva','Frase motivacional'],cal=cdef.slice();
 try{var sv=JSON.parse(localStorage.getItem('bb_cal'));if(sv&&sv.length===7)cal=sv}catch(e){}
 days.forEach(function(d,i){var r=document.createElement('div');r.className='crow';r.innerHTML='<b>'+d+'</b>';var inp=document.createElement('input');inp.value=cal[i];inp.oninput=function(){cal[i]=inp.value;try{localStorage.setItem('bb_cal',JSON.stringify(cal))}catch(e){}};r.appendChild(inp);$('calrows').appendChild(r)});
